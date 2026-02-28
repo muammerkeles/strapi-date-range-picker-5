@@ -1,46 +1,73 @@
-# date-range-picker-5
+# Strapi Date Range Picker 5
 
-This date-range-picker plugin allows you to select a data range in one CustomField instead of adding two seperate date field.
- 
-Strapi Custom Field for Date Range 
+A Strapi 5 custom field plugin for selecting date ranges — pick a start and end date in a single field instead of managing two separate date fields.
 
-[GitHub](https://github.com/muammerkeles/strapi-date-range-picker-5) - [npm](https://www.npmjs.com/package/strapi-date-range-picker-5)
+This is a maintained fork of [muammerkeles/strapi-date-range-picker-5](https://github.com/muammerkeles/strapi-date-range-picker-5) with the following fixes:
 
+- **Fixed**: Date ranges now display as formatted dates instead of raw JSON in the content manager
+- **Fixed**: Removed stray debug text ("asdas") that appeared in the date picker UI
+- **Updated**: Strapi 5.13+ compatibility
 
-Watch the video:
+![Date Range Picker](https://github.com/user-attachments/assets/d7927f73-9ff9-42d4-9374-ba0646b4cdff)
 
- ![example](my-date-range6.gif)
+## Installation
 
-
- ![image](https://github.com/user-attachments/assets/d7927f73-9ff9-42d4-9374-ba0646b4cdff)
-
-
-
---
-
-How to use?
-
-install npm package 
-
-`npm i strapi-date-range-picker-5`
-
-(create file **plugins.js** if not existing inside **config** folder)
-
-config/plugins.js
-then add this code inside **plugins.js**
+```bash
+npm install @nicoske/strapi-date-range-picker-5
 ```
+
+## Configuration
+
+Add the plugin to your `config/plugins.js` (create the file if it doesn't exist):
+
+```js
 module.exports = () => ({
-    // ..
-    'strapi-date-range-picker-5': {
-        enabled: true,
-      },
-    //..
+  '@nicoske/strapi-date-range-picker-5': {
+    enabled: true,
+  },
 });
-
 ```
-_npm run build --clean_
 
-It's ready.
+Then rebuild Strapi:
 
-This date-range-picker-5 plugin allows you to select a data range in one CustomField instead of adding two seperate field. 
+```bash
+npm run build --clean
+```
 
+## Usage
+
+1. In the Strapi admin, go to **Content-Type Builder**
+2. Add a new field to your content type
+3. Select **Custom** tab, then choose **Date Range Picker**
+4. Configure and save
+
+The field stores a JSON object with `startDate` and `endDate`:
+
+```json
+{
+  "startDate": "2026-03-01",
+  "endDate": "2026-03-15"
+}
+```
+
+## API Response
+
+When querying your API, the date range field returns the JSON object directly:
+
+```json
+{
+  "date_range": {
+    "startDate": "2026-03-01",
+    "endDate": "2026-03-15"
+  }
+}
+```
+
+## Compatibility
+
+- Strapi 5.13+
+- Node.js 18+
+
+## License
+
+MIT — Originally created by [Muammer Keles](https://github.com/muammerkeles).
