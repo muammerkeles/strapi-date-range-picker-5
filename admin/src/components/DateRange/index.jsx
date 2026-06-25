@@ -1,21 +1,36 @@
-import 'react-date-range/dist/styles.css'; // main style file
-import 'react-date-range/dist/theme/default.css'; // theme css file
+import 'react-date-range/dist/styles.css';
+import 'react-date-range/dist/theme/default.css';
 
-import { DateRange, DateRangePicker, Calendar, DefinedRange } from 'react-date-range';
+import { DateRange } from 'react-date-range';
 import { useIntl } from "react-intl";
-import { addDays } from "date-fns";
-import { enGB } from "date-fns/locale"; // Doğru locale içe aktarıldı mı?
-import React, { useState, useEffect, forwardRef } from 'react';
+import { format } from "date-fns";
+import { enGB } from "date-fns/locale";
+import React, { useState, useEffect, useRef, forwardRef } from 'react';
 import {
-    Typography,
     Box,
     Field,
     Flex,
     Button,
-    SingleSelect,
-    SingleSelectOption, TextInput
+    TextInput
 } from '@strapi/design-system';
 import { useField } from '@strapi/strapi/admin';
+
+const toDateString = (date) => {
+    if (!date) return null;
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+        .toISOString()
+        .split('T')[0];
+};
+
+const formatDateRange = (dates) => {
+    if (!dates?.startDate) return '';
+    const formatStr = 'dd MMM yyyy';
+    const formattedStart = format(new Date(dates.startDate), formatStr, { locale: enGB });
+    if (!dates.endDate || dates.startDate === dates.endDate) return formattedStart;
+    const formattedEnd = format(new Date(dates.endDate), formatStr, { locale: enGB });
+    return `${formattedStart} → ${formattedEnd}`;
+};
+
 const DateRangePicker5 = forwardRef((props, forwardedRef) => {
     const {
         hint,
@@ -31,76 +46,51 @@ const DateRangePicker5 = forwardRef((props, forwardedRef) => {
         attribute,
     } = props;
 
+    const isInitialMount = useRef(true);
     const [showCalendar, setShowCalendar] = useState(false);
-    // 🎯 value'yu başlangıç değeri olarak alıyoruz
-    const [state, setState] = useState([
-        {
-            startDate: value?.startDate ? new Date(value.startDate) : new Date(), // Başlangıçta gelen startDate varsa onu kullan
-            endDate: value?.endDate ? new Date(value.endDate) : null, // Bitiş tarihi varsa onu kullan
-            key: 'selection',
-        },
-    ]);
+
+    // Default: today for both start and end (single-day event)
+    const initStart = value?.startDate ? new Date(value.startDate) : new Date();
+    const initEnd = value?.endDate ? new Date(value.endDate) : new Date(initStart);
+
+    const [state, setState] = useState([{
+        startDate: initStart,
+        endDate: initEnd,
+        key: 'selection',
+    }]);
 
     const [selectedDates, setSelectedDates] = useState({
-        startDate: state[0].startDate
-            ? new Date(state[0].startDate.getTime() - state[0].startDate.getTimezoneOffset() * 60000)
-                  .toISOString()
-                  .split('T')[0]
-            : null,
-        endDate: state[0].endDate
-            ? new Date(state[0].endDate.getTime() - state[0].endDate.getTimezoneOffset() * 60000)
-                  .toISOString()
-                  .split('T')[0]
-            : null,
+        startDate: toDateString(initStart),
+        endDate: toDateString(initEnd),
     });
-    
-
-    const [selectionStep, setSelectionStep] = useState(0); // 👣 Seçim adımlarını takip et
 
     const handleDateChange = (item) => {
-        console.log("item", item);
         setState([item.selection]);
         const { startDate, endDate } = item.selection;
         setSelectedDates({
-            startDate: startDate
-            ? new Date(startDate.getTime() - startDate.getTimezoneOffset() * 60000)
-                  .toISOString()
-                  .split('T')[0]
-            : null,
-        endDate: endDate
-            ? new Date(endDate.getTime() - endDate.getTimezoneOffset() * 60000)
-                  .toISOString()
-                  .split('T')[0]
-            : null,
+            startDate: toDateString(startDate),
+            endDate: toDateString(endDate || startDate),
         });
-        if (onChange) {
-            //onChange({ startDate, endDate }); // value değiştiğinde parent'a da bildir
-            //onChange({ target: { name, value: selectedDates } }) ;
-            // console.log("selectedDates",selectedDates);
-
-        }
     };
 
     const handleRangeFocusChange = (focusedRange) => {
-        setSelectionStep(focusedRange[1]); // 🏃 Kullanıcının seçim adımını takip et
+        // Delay close to let react-date-range finish its DOM operations
         if (focusedRange[1] === 0 && state[0].endDate !== null) {
-            setShowCalendar(false);
+            setTimeout(() => setShowCalendar(false), 100);
         }
     };
 
     useEffect(() => {
-          onChange({ target: { name, value: selectedDates } }) ;
-
-        /*if (value) {
-            setState([
-                {
-                    startDate: value.startDate ? new Date(value.startDate) : new Date(),
-                    endDate: value.endDate ? new Date(value.endDate) : null,
-                    key: 'selection',
-                },
-            ]);
-        }*/
-    }, [selectedDates]); // Gelen value değiştikçe state'i güncelle
+        // On initial mount: only sync if editing an existing entry
+        if (isInitialMount.current) {
+            if (value?.startDate) {
+                onChange({ target: { name, value: selectedDates } });
+            }
+            isInitialMount.current = false;
+            return;
+        }
+        onChange({ target: { name, value: selectedDates } });
+    }, [selectedDates]);
 
     const { formatMessage } = useIntl();
     const field = useField(name);
@@ -112,10 +102,11 @@ const DateRangePicker5 = forwardRef((props, forwardedRef) => {
                     <Box flex="1">
                         <TextInput
                             type="text"
-                            value={JSON.stringify(selectedDates) ?? ''}
+                            value={formatDateRange(selectedDates)}
                             readOnly={true}
                             onClick={() => setShowCalendar((prev) => !prev)}
-                            style={{ width: '100%' }} // TextInput geniş olacak
+                            placeholder="Select a date range..."
+                            style={{ width: '100%', cursor: 'pointer' }}
                         />
                     </Box>
                     <Button variant="secondary" onClick={() => setShowCalendar((prev) => !prev)}
@@ -127,8 +118,8 @@ const DateRangePicker5 = forwardRef((props, forwardedRef) => {
                     <div className="mt-4">
                         <DateRange
                             editableDateInputs={true}
-                            onChange={handleDateChange} // 🏃 Tarih değişimini kontrol et
-                            onRangeFocusChange={handleRangeFocusChange} // 🎯 Seçim adımını takip et
+                            onChange={handleDateChange}
+                            onRangeFocusChange={handleRangeFocusChange}
                             moveRangeOnFirstSelection={false}
                             ranges={state}
                             direction='horizontal'
@@ -137,8 +128,6 @@ const DateRangePicker5 = forwardRef((props, forwardedRef) => {
                         />
                     </div>
                 )}
-
-
             </div>
             {error && <p className="text-red-500 text-sm">{error}</p>}
         </Field.Root>

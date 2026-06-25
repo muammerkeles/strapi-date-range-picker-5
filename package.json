@@ -1,6 +1,6 @@
 {
-  "version": "1.0.11",
-  "keywords": [],
+  "version": "1.3.0",
+  "keywords": ["strapi", "strapi-plugin", "strapi-5", "date-range", "date-picker", "custom-field", "daterange"],
   "type": "commonjs",
   "exports": {
     "./package.json": "./package.json",
@@ -45,9 +45,9 @@
   "peerDependencies": {
     "@strapi/sdk-plugin": "^5.3.2",
     "@strapi/strapi": "^5.13.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.29.0",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0",
+    "react-router-dom": "^6.29.0 || ^7.0.0",
     "styled-components": "^6.1.15"
   },
   "strapi": {
@@ -56,17 +56,20 @@
     "displayName": "Strapi Date Range Picker 5",
     "description": "This date-range-picker plugin allows you to select a data range in one CustomField instead of adding two seperate date field."
   },
-  "name": "strapi-date-range-picker-5",
-  "description": "This date-range-picker plugin allows you to select a data range in one CustomField instead of adding two seperate date field.",
+  "name": "@nicoske/strapi-date-range-picker-5",
+  "description": "A Strapi 5 custom field plugin for selecting date ranges. Fork with bug fixes: formatted date display, no stray debug text.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/muammerkeles/strapi-date-range-picker-5.git"
+    "url": "git+https://github.com/nicoske/strapi-date-range-picker-5.git"
   },
   "bugs": {
-    "url": "https://github.com/muammerkeles/strapi-date-range-picker-5/issues"
+    "url": "https://github.com/nicoske/strapi-date-range-picker-5/issues"
   },
-  "homepage": "https://github.com/muammerkeles/strapi-date-range-picker-5#readme",
-  "author": "Muammer Keles <wwebmaster.kls@gmail.com>",
+  "homepage": "https://github.com/nicoske/strapi-date-range-picker-5#readme",
+  "author": "nicoske",
+  "contributors": [
+    "Muammer Keles <wwebmaster.kls@gmail.com>"
+  ],
   "main": "index.js"
 }
